@@ -6,6 +6,8 @@ A detailed procedural Blender model of one particular tree: a weeping katsura, *
 
 Top left is the reference photograph. The other three are the model, rendered from the same recovered viewpoint. [`four_seasons_all_rendered.jpg`](renders/four_seasons_all_rendered.jpg) uses the model for winter too.
 
+**[Read the illustrated guide (PDF)](docs/weepingkatsura.pdf)** · [LaTeX source](docs/weepingkatsura.tex)
+
 ## Open it
 
 `model/weeping_katsura.blend` needs **Blender 5.3 or later**. It opens in winter.
@@ -37,13 +39,13 @@ python scripts/render.py --norender --blend model/weeping_katsura.blend      # r
 
 **Traced or measured from the photos**
 
-- The trunk and about 65 limbs, drawn point by point over the picture and projected into 3D through a camera matched to it.
+- The trunk and 64 limbs, drawn point by point over the picture and projected into 3D through a camera matched to it.
 - The pruning wound, the hooked stub, the plant label and its text, the outline of the mulch bed, the paths.
 - Bud colour, node spacing and twig thickness, from the close-up of the label.
 
 **Estimated**
 
-- **Scale.** The lens data was missing from the file, so size rests on an assumed 24 mm equivalent phone lens held 1.6 m above the ground. That makes the tree about 9 m tall and 11 m across. If you can measure the trunk or the label, everything can be rescaled.
+- **Scale.** The lens data was missing from the file, so size rests on an assumed camera height of 1.6 m, and slightly on an assumed 24 mm equivalent phone lens. That makes the tree about 9 m tall and 11 m across. If you can measure the trunk or the label, everything can be rescaled.
 - **Depth.** One viewpoint cannot give front-to-back position, so the depth of each limb was judged by overlap and by where branches touch the ground.
 
 **Invented**
@@ -74,5 +76,6 @@ python scripts/render.py --norender --blend model/weeping_katsura.blend      # r
 | `katsura/scene.py`, `shots.py` | Assembly, seasons, light, cameras |
 | `scripts/` | `render.py` and `sheet.py` |
 | `reference/` | The two photographs |
+| `docs/` | The guide: LaTeX source, PDF, figures, and `make_figures.py` |
 
 The label uses Liberation Serif (SIL Open Font License).

@@ -1,0 +1,517 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,amsmath,booktabs,tabularx,xcolor,listings,enumitem,float,caption,microtype,tikz}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+
+\graphicspath{{figures/}}
+\definecolor{leafgreen}{HTML}{3F6B4A}
+\definecolor{bud}{HTML}{8A2B33}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=4pt, xrightmargin=4pt,
+  backgroundcolor=\color{gray!8}
+}
+\hypersetup{colorlinks=true, urlcolor=blue, linkcolor=blue, citecolor=blue,
+  pdftitle={Weeping Katsura}, pdfauthor={Paul Fishwick and Claude Code}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\sstep}{\operatorname{S}}
+
+\title{Weeping Katsura\\[4pt]
+  \large A Blender model of one tree, from two winter photographs}
+\author{Paul Fishwick and Claude Code}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This guide describes a procedural Blender model of one weeping katsura,
+\emph{Cercidiphyllum japonicum} (Weeping Group). The trunk and 64 limbs were traced by hand
+over a photograph and carried into three dimensions through a camera matched to it. A
+growth rule supplies the weeping twigs. The model can be shown in winter, spring, summer
+or autumn. The guide covers how to open and render the model, how it was built, and which
+parts of it are measured, estimated or invented.
+\end{abstract}
+
+\begingroup\small\setlength{\parskip}{0pt}\makeatletter\let\oldadd\addvspace\def\addvspace#1{\oldadd{4pt}}\makeatother
+\tableofcontents\endgroup
+\newpage
+
+%------------------------------------------------------------------
+\section{Introduction}
+
+The subject is a single labelled tree in a mown lawn, photographed on an overcast winter day.
+Leafless, it shows its structure: a short stout trunk, limbs in loose tiers, and a curtain
+of fine twigs that reaches the ground. A second photograph, taken close to the plant label,
+shows the twigs and their paired red buds.
+
+Those two photographs are the only evidence of this particular tree. The model keeps to them
+wherever they show something. Elsewhere it relies on published descriptions of the species
+or on invention, and Table~\ref{tab:evidence} says which.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{four_seasons.jpg}
+\caption{Four seasons from one viewpoint. Winter, top left, is the reference photograph.
+Spring, summer and autumn are renders of the model through the matched camera.}
+\label{fig:seasons}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}X@{}}
+\toprule
+\textbf{Basis} & \textbf{Parts of the model} \\
+\midrule
+Traced or measured from the photographs &
+  Trunk and 64 limbs as seen from the front; the pruning wound and a hooked stub; the
+  label and its wording; the front edge of the mulch bed; the paths; bud colour, node
+  spacing and twig thickness \\
+\addlinespace
+Estimated &
+  Overall size, which rests on an assumed camera height; the depth of each limb, judged from
+  overlap and from where branches touch the ground \\
+\addlinespace
+Taken from published descriptions &
+  Bud and node structure, aged bark, shallow roots, leaf shape, seasonal colour \\
+\addlinespace
+Invented &
+  The far side of the tree; every individual twig; the background trees; all three leafy seasons as
+  they would look on this tree \\
+\bottomrule
+\end{tabularx}
+\caption{What each part of the model rests on.}
+\label{tab:evidence}
+\end{table}
+
+%------------------------------------------------------------------
+\section{Using the model}
+
+Open \code{model/weeping\_katsura.blend} in \textbf{Blender 5.3 or later}. It opens in winter,
+looking through the reference camera.
+
+\subsection{Changing the season}
+
+Open the \emph{Scripting} tab, choose the text \code{season.py}, set the number, and press
+\emph{Run Script}. One number changes the foliage, the fallen leaves, the sky and the sun.
+
+\begin{lstlisting}
+SEASON = 2      # 0 winter, 1 spring, 2 summer, 3 autumn
+\end{lstlisting}
+
+\subsection{Sliders on the twigs}
+
+The objects \code{Branches} and \code{Twigs} are curves carrying a geometry-nodes modifier
+named \emph{Katsura twigs}. Table~\ref{tab:sliders} lists its most useful settings.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Setting} & \textbf{Default} & \textbf{Effect} \\
+\midrule
+Thickness & 1.10 / 1.15 & Multiplies the radius of every branch / twig \\
+Bud spacing & 0.03 m & Distance between nodes \\
+Bud size, Bud amount & 1.0, 0.95 & Scale of the buds, and the share of nodes that carry them \\
+Leaf spacing & 0.045 m & Distance between possible leaf positions \\
+Leaf size, Leaf amount & 1.0, 0.36 & Scale of the leaves, and the share of positions filled \\
+Buds in viewport & off & Shows buds and leaves while editing. They always appear in renders \\
+Render as mesh & off & Converts twigs to faces for export or sculpting. Expect millions \\
+\bottomrule
+\end{tabularx}
+\caption{Settings of the \emph{Katsura twigs} modifier.}
+\label{tab:sliders}
+\end{table}
+
+\subsection{Cameras}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}clX@{}}
+\toprule
+\textbf{Shot} & \textbf{Camera} & \textbf{View} \\
+\midrule
+1 & \code{reference\_view} & The photographer's position, used for the four seasons \\
+2 & \code{label\_and\_buds} & The plant label behind hanging twigs \\
+3 & \code{trunk\_and\_wound} & Bark, limb collars and the pruning wound \\
+4 & \code{opposite\_side} & The invented far side \\
+5 & \code{under\_the\_canopy} & Looking up from inside the curtain \\
+6 & \code{bud\_macro} & Buds on one twig \\
+\bottomrule
+\end{tabularx}
+\caption{The six cameras. The numbers are used by \code{render.py {-}{-}shots}.}
+\label{tab:cameras}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.375\textwidth]{label_photo.jpg}\hfill
+\includegraphics[height=0.375\textwidth]{label_model.jpg}\hfill
+\includegraphics[height=0.375\textwidth]{trunk_model.jpg}
+\caption{Left, the close-up photograph. Centre, the model's label and twigs from a similar
+position. Right, the trunk and pruning wound in the model.}
+\label{fig:closeups}
+\end{figure}
+
+%------------------------------------------------------------------
+\section{Rendering}
+
+\subsection{On Colab}
+
+Open \href{https://colab.research.google.com/github/metaphorz/weepingkatsura/blob/main/colab/render.ipynb}{\code{colab/render.ipynb}},
+choose an L4, T4 or A100 GPU under \emph{Runtime, Change runtime type}, and run all cells. Allow access to
+Google Drive when asked, near the start. Pictures are saved to the Drive folder
+\code{weepingkatsura\_renders} as they finish. Running the notebook again skips those already done.
+
+\subsection{On your own computer}
+
+\begin{lstlisting}
+git clone https://github.com/metaphorz/weepingkatsura && cd weepingkatsura
+uv venv --python 3.13 .venv && source .venv/bin/activate
+uv pip install bpy==5.3.1 numpy scipy pillow
+python scripts/render.py --shots 1 --seasons winter,spring,summer,autumn \
+       --scale 1 --spp 256 --thr .015
+python scripts/sheet.py
+\end{lstlisting}
+
+The script uses a graphics card if it finds one, NVIDIA or Apple silicon among others, and prints
+which. \code{{-}{-}scale 1} gives pictures of $1932\times2576$ pixels, the size of the photograph.
+\code{sheet.py} assembles the $2\times2$ sheet with the photograph as winter, or with the
+model's own winter if given \code{{-}{-}rendered}.
+
+\subsection{What to expect}
+
+The renders in this guide were made on two processor cores with no graphics card, at half size
+($966\times1288$) and at most 40 samples per pixel. The four seasons took between 412 and
+537 seconds each and needed about 4~GB of memory.
+
+%------------------------------------------------------------------
+\section{How the tree was built}
+
+Everything in the scene is generated by Python code, with no downloaded models or image
+textures. Figure~\ref{fig:pipeline} shows the order of work.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{pipeline.png}
+\caption{From two photographs to a rendered sheet. File names refer to \code{katsura/} and
+\code{scripts/}.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Matching the camera}
+\label{sec:camera}
+
+The photograph's file carried no lens data. The camera was therefore recovered from three
+assumptions and two readings from the picture.
+
+\begin{itemize}
+  \item \textbf{Lens.} A phone's main camera, taken as 24~mm full-frame equivalent. For an
+    image $W\times H=1932\times2576$ pixels this gives a focal length $f=1786$ pixels.
+  \item \textbf{Height.} The phone was held $h=1.6$~m above level ground.
+  \item \textbf{Horizon and trunk base.} The horizon was judged to lie at row
+    $y_h=1510$, hidden behind the trees. The trunk meets the ground near row $y_b=1815$.
+\end{itemize}
+
+\noindent The upward tilt $\theta$ and the distance $D$ to the trunk follow:
+\begin{equation}
+\theta=\arctan\frac{y_h-H/2}{f}\approx 7.1^\circ ,\qquad
+D\approx\frac{f\,h}{y_b-y_h}\approx 9.4\ \text{m}.
+\label{eq:camera}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=1.12cm,>=stealth,font=\small]
+  \draw[gray!60,thick] (-0.6,0)--(10.8,0);
+  \draw[leafgreen!60,fill=leafgreen!8] plot[smooth] coordinates {(6.1,0.05)(6.9,1.7)(8.3,3.6)(9.2,4.55)(9.9,3.6)(10.5,1.7)(10.7,0.05)};
+  \draw[brown!60!black,line width=2.4pt] (9.2,0)--(9.2,3.2);
+  \fill (0,1.0) circle (2pt) node[above left]{camera};
+  \draw[<->] (-0.32,0)--(-0.32,0.93) node[midway,left]{$h$};
+  \draw[dashed] (0,1.0)--(10.6,1.0) node[right]{horizon, $y_h$};
+  \draw[bud,->] (0,1.0)--(5.4,1.672) node[above,pos=.80,sloped]{optical axis};
+  \draw[bud] (2.6,1.0) arc (0:7.1:2.6); \node[bud] at (3.0,1.19) {$\theta$};
+  \draw[blue!60!black] (0,1.0)--(9.2,0) node[pos=.62,below,sloped]{row $y_b$};
+  \draw[blue!60!black] (0,1.0)--(7.6,2.86); \fill[blue!60!black] (7.6,2.86) circle (1.8pt) node[left=3pt,above]{$\mathbf p$};
+  \draw[dotted,thick] (7.6,2.86)--(7.6,-0.0);
+  \draw[<->] (0,-0.35)--(9.2,-0.35) node[midway,below]{$D$};
+  \draw[<->] (7.6,0.22)--(9.12,0.22) node[midway,above]{$-\delta$};
+\end{tikzpicture}
+\caption{The matched camera, from the side. A traced point $\mathbf p$ lies where its line of sight
+crosses the plane at depth $\delta$, measured from the trunk and negative toward the viewer.}
+\label{fig:camera}
+\end{figure}
+
+\noindent \textbf{How much the assumptions matter.} Near the trunk's base, sizes depend on the
+camera height and hardly at all on the lens, because
+\begin{equation}
+\text{size}=\frac{\text{pixels}\times D}{f}\approx\text{pixels}\times\frac{h}{y_b-y_h}.
+\label{eq:scale}
+\end{equation}
+For the top of the crown, which the camera sees at a steep angle, the lens matters a little.
+Table~\ref{tab:sensitivity} shows both effects.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Camera height} & \textbf{Lens} & \textbf{Distance $D$} & \textbf{Height of crown} \\
+\midrule
+1.6 m & 24 mm & 9.4 m & 8.7 m \\
+1.6 m & 26 mm & 10.2 m & 8.6 m \\
+1.5 m & 24 mm & 8.8 m & 8.2 m \\
+1.7 m & 24 mm & 10.0 m & 9.3 m \\
+\bottomrule
+\end{tabular}
+\caption{Sensitivity of the recovered size. Crown height is for a point at the trunk's depth on row 250,
+near the top of the crown in the photograph. The finished model, with its twigs, stands about 9.2~m tall
+and 11~m across.}
+\label{tab:sensitivity}
+\end{table}
+
+\subsection{Tracing the limbs}
+
+The trunk and limbs were drawn over the photograph as 65 lines with 591 points. Each point
+holds four numbers: column, row, depth offset $\delta$, and half-width in pixels. With
+$a=(x-W/2)/f$ and $b=(H/2-y)/f$, a point becomes
+\begin{equation}
+\mathbf p=\mathbf c+t\begin{pmatrix}a\\ \cos\theta-b\sin\theta\\ \sin\theta+b\cos\theta\end{pmatrix},
+\qquad t=\frac{D+\delta}{\cos\theta-b\sin\theta},
+\label{eq:unproject}
+\end{equation}
+where $\mathbf c$ is the camera, $x$ runs right, $y$ away from the viewer and $z$ up. The same $t$
+turns half-width in pixels into a radius in metres. Smooth curves are then passed through
+the points, with a slight waviness added.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{trace.jpg}
+\caption{The trace over the photograph. Orange limbs were judged to come toward the viewer,
+blue to go away, and grey to lie near the trunk's depth.}
+\label{fig:trace}
+\end{figure}
+
+One photograph cannot give depth. Offsets were judged from which limb passes in front of
+another, and, for the lowest limbs, from where they touch the ground. Limbs near the trunk's
+depth were then spread by up to 45\% to give a fuller crown.
+
+Sixteen more limbs, each with two forks, were invented for the far side and for gaps at the
+front. Figure~\ref{fig:growth} shows them in orange.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{growth.png}
+\caption{Growth in three stages, from the front (top) and from the side (bottom). Dark limbs are
+traced and orange limbs invented. In the side view, the photographer stands to the left.}
+\label{fig:growth}
+\end{figure}
+
+\subsection{The weeping rule}
+\label{sec:weeping}
+
+Every branch and twig is grown in short steps of length $\Delta s$, about 5~cm. Its
+direction $\mathbf d$ is pulled toward a hanging direction $\boldsymbol\tau$, while a random
+term lets it wander. With $g=k(z)\,\Delta s$, the horizontal and vertical parts are
+\begin{align}
+\mathbf d'_{xy}&=(1-0.55\,g)\,\mathbf d_{xy}+g\,\boldsymbol\tau_{xy}+\mathbf w_{xy}\Delta s, \nonumber\\
+d'_z&=d_z+g\,\tau_z\bigl(1-0.35\max(0,-d_z)\bigr)+w_z\Delta s,
+\label{eq:weep}
+\end{align}
+after which $\mathbf d'$ is scaled to unit length and the tip moves by $\mathbf d'\Delta s$. The
+wander is a first-order autoregressive process, $\mathbf w_i=0.72\,\mathbf w_{i-1}+\sigma\boldsymbol\xi_i$, with
+$\boldsymbol\xi_i$ a standard normal vector.
+
+Two choices make the tree look like this one. First, the pull $k$ depends on the height $z$ at which
+a shoot begins:
+\begin{equation}
+k(z)=\bigl[0.62+2.1\,(1-\sstep(4.4,7.0;z))\bigr]\,\bigl[0.62+0.38\,\sstep(0.8,2.0;z)\bigr]\ \text{m}^{-1},
+\label{eq:droop}
+\end{equation}
+where $\sstep(a,b;z)$ rises smoothly from 0 at $a$ to 1 at $b$. The pull is weak at the top, where the twigs in the photograph
+arch outward. It is strong through the middle, where they hang almost straight, and eases near the ground, where they splay.
+Second, each shoot has its own $\boldsymbol\tau$, tilted slightly from vertical and usually
+outward. Without that tilt every twig hangs parallel, like wet hair. Shoots that reach the ground turn along it and soon stop.
+
+Side shoots leave their parent singly or in opposite pairs, each set turned about $90^\circ$ from the last. The result
+is 2,908 branches and 48,071 twigs, about 3.2 and 19.6~km of wood.
+
+\subsection{Bark}
+
+Trunk, limbs and surface roots thicker than 8.5~mm in radius are joined into one mesh of about
+841,000 vertices, rebuilt on an 8.2~mm grid and smoothed so that each limb swells into the
+trunk. Noise wrapped around every limb, and stretched along it, then cuts fissures up to 13.5~mm
+deep in old wood and only faint rings in young wood. About 1,500 thin strips are placed on the lower trunk
+to suggest bark that is peeling. The pruning wound is a flat oval face with a raised rim, set
+where the photograph shows a pale patch.
+
+\subsection{Buds and leaves}
+
+A twig is stored as a curve with a radius. Geometry nodes add everything else when the scene is
+drawn (Figure~\ref{fig:nodes}), which keeps the file at 63~MB. In winter the tree carries about
+648,000 bud nodes, chosen from eight variants. In summer it carries about 165,000 leaf pairs.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{nodes.png}
+\caption{The \emph{Katsura twigs} node group. Radius decides which parts can appear on a stretch of
+twig, and \emph{Season} decides how many.}
+\label{fig:nodes}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{buds_model.jpg}
+\caption{Bud nodes in the model: paired buds pressed to the twig, pale swollen nodes, and
+light flecks on the bark. A bud is about 5~mm long.}
+\label{fig:buds}
+\end{figure}
+
+\subsection{Seasons}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+\textbf{Season} & \textbf{Leaves kept} & \textbf{Leaf size} & \textbf{Buds shown} & \textbf{Colour and light} \\
+\midrule
+Winter & none & -- & 100\% & Bare twigs, overcast sky \\
+Spring & 90\% & 0.42 & 30\% & Reddish purple to bronze, bright cloud \\
+Summer & 100\% & 0.84 & none & Blue-green, high sun \\
+Autumn & 62\% & 0.80 & 35\% & Yellow and apricot, low warm sun \\
+\bottomrule
+\end{tabular}
+\caption{What \emph{Season} changes. The percentages multiply the \emph{Leaf amount} and
+\emph{Bud amount} sliders. Autumn also lays the tree's own leaves on the ground.}
+\label{tab:seasons}
+\end{table}
+
+%------------------------------------------------------------------
+\section{Botany and sources}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Xl@{}}
+\toprule
+\textbf{Detail used in the model} & \textbf{Source} \\
+\midrule
+Reddish buds pressed to the twig, with two scales meeting edge to edge and curving slightly inward &
+  \cite{vt,usu} \\
+No bud at the twig's tip; spur shoots at older nodes & \cite{usu} \\
+Twigs swollen at each node, with many pale lenticels & \cite{vt} \\
+Old bark splitting into thin, curling strips & \cite{vt} \\
+Trunk flaring into large, shallow surface roots & \cite{ufl} \\
+Leaves opposite or nearly so, heart-shaped at the base, rounded teeth & \cite{usu} \\
+Spring reddish purple, summer blue-green, autumn yellow to apricot & \cite{morton} \\
+\bottomrule
+\end{tabularx}
+\caption{Published descriptions behind the details.}
+\label{tab:botany}
+\end{table}
+
+\noindent\textbf{The name on the label.} ``Weeping Group'' covers all the weeping clones of the species, a usage
+proposed in 2002 \cite{osu}. The label therefore does not say which clone this is. Published sizes offer a
+clue. `Pendulum' is wider than tall, over 6~m high and 7.5 to 9~m across. `Morioka Weeping' is
+upright and taller than wide \cite{osu}. The model comes out wider than tall, which is closer to the first. Its
+11~m spread is above the published range, so the assumed scale may be somewhat large. This is
+a hint, not an identification.
+
+%------------------------------------------------------------------
+\section{Correcting the model}
+
+\subsection{Setting the true size}
+
+One measurement of the real tree would replace the largest guess. The label is the easiest: the model takes
+it to be 11.5~cm wide. The trunk's width at a known height would do as well. By
+equation~(\ref{eq:scale}), if the real object is $r$ times the model's size, the camera height becomes
+$1.6\,r$. Change \code{EYE} and \code{D} in \code{katsura/cam.py} by that same factor. The label has a fixed size in
+\code{katsura/scene.py}, and the twig thickness and growth lengths in \code{katsura/grow.py} are in metres, so check those too.
+
+\subsection{Moving a limb}
+
+Limbs are plain numbers in \code{katsura/limbs.py}. This is part of the broken stub on the right of the trunk:
+
+\begin{lstlisting}
+# (column, row, depth in m [+ = away], half-width in pixels)
+'hook': [(1080,1195,0,12), (1115,1174,-.05,10.5), (1140,1180,-.1,8.5), ...]
+\end{lstlisting}
+
+Columns and rows are pixels in \code{reference/winter\_photo.jpg}. A second photograph from the side
+would let the depths be corrected in the same way. After an edit, rebuild the Blender file:
+
+\begin{lstlisting}
+python scripts/render.py --norender --blend model/weeping_katsura.blend
+\end{lstlisting}
+
+\noindent Growth is seeded, so the same input always gives the same tree. Changing one limb does alter
+the random twigs that are grown after it.
+
+%------------------------------------------------------------------
+\section{Limitations}
+
+\begin{itemize}
+  \item \textbf{One viewpoint.} The match to the photograph holds from the photographer's position. From
+    the side or back the tree is plausible, not accurate.
+  \item \textbf{The curtain.} The model's twigs hang somewhat straighter and more evenly than the real ones,
+    and slightly denser in front of the trunk (Figure~\ref{fig:compare}).
+  \item \textbf{The label number.} A twig hides the end of it in the photograph. The model stops at ``632/9''.
+  \item \textbf{The leafy seasons.} They follow descriptions of the species. No photograph of this tree in leaf
+    was used.
+  \item \textbf{Static growth.} The rule produces a finished shape. It does not simulate age, light, wind or load.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.38\textwidth]{winter_photo.jpg}\hspace{0.03\textwidth}%
+\includegraphics[width=0.38\textwidth]{winter_model.jpg}
+\caption{The photograph, left, and the model's winter, right, from the matched camera.}
+\label{fig:compare}
+\end{figure}
+
+%------------------------------------------------------------------
+\section{Files}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Path} & \textbf{Contents} \\
+\midrule
+\code{model/} & The Blender file \\
+\code{katsura/limbs.py}, \code{cam.py} & The traced limbs and the matched camera \\
+\code{katsura/grow.py}, \code{wood.py} & Growth of the skeleton, and the bark mesh \\
+\code{katsura/parts.py} & Buds, spurs, leaves, litter, chips and turf \\
+\code{katsura/nodes.py}, \code{mats.py} & Geometry-node groups and shaders \\
+\code{katsura/scene.py}, \code{shots.py} & Assembly, seasons, light and cameras \\
+\code{scripts/}, \code{colab/} & Rendering, the season sheet and the Colab notebook \\
+\code{reference/}, \code{renders/} & The two photographs, and finished pictures \\
+\code{docs/} & This guide, its source, and \code{make\_figures.py}, which rebuilds the figures \\
+\bottomrule
+\end{tabularx}
+\caption{The repository, \url{https://github.com/metaphorz/weepingkatsura}.}
+\label{tab:files}
+\end{table}
+
+\begin{thebibliography}{9}\small\raggedright\setlength{\itemsep}{1pt}
+\bibitem{vt} Virginia Tech Dendrology. \emph{Katsura fact sheet}.
+  \url{https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=276}
+\bibitem{usu} Utah State University Extension. \emph{Katsuratree}, Tree Browser.
+  \url{https://extension.usu.edu/treebrowser/catalog/katsuratree.php}
+\bibitem{ufl} University of Florida, IFAS Extension. \emph{Cercidiphyllum japonicum: Katsura Tree}, ST143.
+  \url{https://ask.ifas.ufl.edu/publication/ST143/pdf}
+\bibitem{morton} The Morton Arboretum. \emph{Katsura tree}.
+  \url{https://mortonarb.org/plant-and-protect/trees-and-plants/katsura-tree/}
+\bibitem{osu} Oregon State University. \emph{Cercidiphyllum japonicum} f.\ \emph{pendulum}, Landscape Plants.
+  \url{https://landscapeplants.oregonstate.edu/plants/cercidiphyllum-japonicum-f-pendulum}
+\end{thebibliography}
+
+\end{document}

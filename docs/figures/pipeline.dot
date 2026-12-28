@@ -1,0 +1,20 @@
+digraph pipeline {
+  rankdir=TB; bgcolor="white"; nodesep=0.35; ranksep=0.42;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6fa", color="#4a5568", fontname="Helvetica", fontsize=11, margin="0.16,0.10"];
+  edge [color="#4a5568", fontname="Helvetica", fontsize=9];
+  photo [label="Two winter photographs\lreference/\l", fillcolor="#f3e8fd"];
+  cam   [label="Matched camera\lcam.py\l", fillcolor="#e8eefc"];
+  limbs [label="Hand trace: 65 lines, 591 points\llimbs.py\l", fillcolor="#e8eefc"];
+  grow  [label="Growth in 3D\ltraced and invented limbs,\lbranches, weeping twigs\lgrow.py\l", fillcolor="#eaf5ec"];
+  wood  [label="Fused bark mesh\lcollars, fissures, wound\lwood.py\l", fillcolor="#eaf5ec"];
+  curves [label="Branch and twig curves\l", fillcolor="#eaf5ec"];
+  parts [label="Buds, spurs, leaves,\llitter, chips, turf\lparts.py\l", fillcolor="#eaf5ec"];
+  nodes [label="Geometry nodes and shaders\lnodes.py, mats.py\l", fillcolor="#eaf5ec"];
+  scene [label="Scene: setting, seasons, light, cameras\lscene.py, shots.py\l", fillcolor="#fdf0d5"];
+  blend [label="weeping_katsura.blend", fillcolor="#faf5ff"];
+  render [label="Cycles render\lrender.py, on a GPU (Colab, Mac) or CPU\l", fillcolor="#fdf0d5"];
+  sheet [label="2 x 2 season sheet\lsheet.py\l", fillcolor="#faf5ff"];
+  photo -> cam; photo -> limbs; cam -> grow; limbs -> grow;
+  grow -> wood [label="  radius over 8.5 mm"]; grow -> curves [label="  thinner"];
+  curves -> nodes; parts -> nodes; wood -> scene; nodes -> scene; scene -> blend; scene -> render; render -> sheet; photo -> sheet [style=dashed, constraint=false, label="winter panel"];
+}

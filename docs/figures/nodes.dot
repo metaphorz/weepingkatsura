@@ -1,0 +1,13 @@
+digraph nodes {
+  rankdir=LR; bgcolor="white"; nodesep=0.22; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6fa", color="#4a5568", fontname="Helvetica", fontsize=11, margin="0.14,0.09"];
+  edge [color="#4a5568", fontname="Helvetica", fontsize=9];
+  c [label="Twig curves\l+ radius\l", fillcolor="#e8eefc"];
+  s [label="Season\l0 winter  1 spring\l2 summer  3 autumn\l", fillcolor="#fdf0d5"];
+  w [label="Wood\lround curves in renders,\lmesh in the viewport\l", fillcolor="#eaf5ec"];
+  b [label="Bud nodes\levery 30 mm, each pair turned 90°\lradius under 3.4 mm\l", fillcolor="#eaf5ec"];
+  p [label="Spur shoots\levery 63 mm\lradius 3.4 to 11 mm\l", fillcolor="#eaf5ec"];
+  l [label="Leaf pairs\lcandidate every 45 mm\lradius under 4.2 mm\l", fillcolor="#eaf5ec"];
+  j [label="Join", fillcolor="#faf5ff"];
+  c -> w; c -> b; c -> p; c -> l; s -> b [style=dashed, label="amount"]; s -> p [style=dashed]; s -> l [style=dashed, label="amount, size, colour"]; w -> j; b -> j; p -> j; l -> j;
+}
