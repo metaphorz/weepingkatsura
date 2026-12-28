@@ -1,6 +1,12 @@
 """Mesh helpers and the small parts: bud nodes, spur shoots, bark flakes, oak leaves, chips, turf, label."""
 import bpy,math,numpy as np
 from .pn import fbm
+def inside(poly,p):
+    """which points p (n,2) lie inside a closed polygon (even-odd rule)"""
+    p=np.asarray(p,float); a=np.asarray(poly,float); b=np.roll(a,-1,axis=0); r=np.zeros(len(p),bool)
+    for (x0,y0),(x1,y1) in zip(a,b):
+        if y0!=y1: r^=((y0>p[:,1])!=(y1>p[:,1]))&(p[:,0]<(x1-x0)*(p[:,1]-y0)/(y1-y0)+x0)
+    return r
 def mesh(name,V,F,attrs={},smooth=True,mat=None,coll=None,mats=None,mi=None):
     V=np.asarray(V,np.float32); me=bpy.data.meshes.new(name)
     if isinstance(F,np.ndarray): k=F.shape[1]; li=F.ravel(); ls=np.arange(len(F))*k
@@ -55,13 +61,12 @@ def spur(rs):
     P,F,t=bud(4.6,1.35,.02,rs); P=np.c_[P[:,2]*.93+L-.6,P[:,1],P[:,0]-.6+P[:,2]*.3+1.0]; A.add(P,F,t,0); return np.vstack(A.V)*.001,A.F,np.concatenate(A.t),A.m
 def oak_leaf(rs):
     """pin / red oak: pointed lobes, deep rounded sinuses, curled when dry; unit length 1 along +Y"""
-    from scipy.spatial import Delaunay
-    from matplotlib.path import Path
+    from scipy.spatial import Delaunay,cKDTree
     half=[(.0,.0),(.035,.05),(.09,.10),(.23,.10),(.27,.155),(.12,.215),(.095,.27),(.17,.33),(.36,.37),(.45,.47),(.31,.455),(.21,.475),(.13,.52),(.115,.58),(.18,.63),(.34,.70),(.38,.80),(.24,.765),(.13,.775),(.085,.82),(.10,.88),(.05,.92),(.0,1.02)]
     def side(s): return [(x*s*(1+rs.uniform(-.14,.14)),y+(rs.uniform(-.02,.02) if x>0 else 0)) for x,y in half]
     o=np.array(side(1)+side(-1)[::-1][1:-1]); n=len(o); d=np.vstack([np.linspace(o[i],o[(i+1)%n],5)[:-1] for i in range(n)])
-    path=Path(np.vstack([d,d[:1]]),closed=True); g=np.stack(np.meshgrid(np.linspace(-.6,.6,40),np.linspace(0,1.02,36)),-1).reshape(-1,2)+rs.uniform(-.006,.006,(1440,2))
-    p=np.vstack([d,g[path.contains_points(g,radius=-.012)]]); T=Delaunay(p).simplices; c=p[T].mean(1); T=T[path.contains_points(c)]
+    g=np.stack(np.meshgrid(np.linspace(-.6,.6,40),np.linspace(0,1.02,36)),-1).reshape(-1,2)+rs.uniform(-.006,.006,(1440,2))
+    p=np.vstack([d,g[inside(d,g)&(cKDTree(d).query(g)[0]>.010)]]); T=Delaunay(p).simplices; c=p[T].mean(1); T=T[inside(d,c)]
     a=p[T[:,1]]-p[T[:,0]]; b=p[T[:,2]]-p[T[:,0]]; f=(a[:,0]*b[:,1]-a[:,1]*b[:,0])<0; T[f]=T[f][:,::-1]
     x,y=p[:,0],p[:,1]; vein=np.exp(-(x/.012)**2)
     for y0,s in((.12,.35),(.28,.42),(.5,.42),(.68,.3)):

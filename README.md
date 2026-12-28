@@ -25,7 +25,7 @@ Top left is the reference photograph. The other three are the model, rendered fr
 ```bash
 git clone https://github.com/metaphorz/weepingkatsura && cd weepingkatsura
 uv venv --python 3.13 .venv && source .venv/bin/activate      # bpy 5.3 needs Python 3.13
-uv pip install bpy==5.3.1 numpy scipy matplotlib pillow
+uv pip install bpy==5.3.1 numpy scipy pillow
 python scripts/render.py --shots 1 --seasons winter,spring,summer,autumn --scale 1 --spp 256 --thr .015
 python scripts/sheet.py                                       # the 2 x 2 sheet; add --rendered for an all-model version
 python scripts/render.py --norender --blend model/weeping_katsura.blend      # rebuild the .blend

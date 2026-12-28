@@ -22,8 +22,8 @@ def bed_outline():
     tck,_=splprep(np.vstack([P,P[:1]]).T,s=.05,per=True); return np.array(splev(np.linspace(0,1,500,endpoint=False),tck)).T
 def bed_dist(xy,O):
     """signed distance to the bed edge, + inside"""
-    from scipy.spatial import cKDTree; from matplotlib.path import Path
-    d,_=cKDTree(O).query(xy); return np.where(Path(O).contains_points(xy),d,-d)
+    from scipy.spatial import cKDTree
+    d,_=cKDTree(O).query(xy); return np.where(parts.inside(O,xy),d,-d)
 def height(xy,db):
     x,y=xy[:,0],xy[:,1]; q=np.c_[x,y,x*0]; s=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
     edge=db+.10*fbm(q*3,3); b=s(-.05,.06,edge)
@@ -63,7 +63,7 @@ def label(c):
         cu=bpy.data.curves.new(t,'FONT'); cu.body=t; cu.font=font; cu.size=sz; cu.align_x='CENTER'; cu.extrude=.00012; cu.resolution_u=5; o=bpy.data.objects.new('tmp',cu); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update()
         me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); q=bpy.data.objects.new('Text: '+t,me); G.objects.link(q); q.parent=e
         me.materials.clear(); me.materials.append(white); w=max(v.co.x for v in me.vertices)-min(v.co.x for v in me.vertices); q.scale=(wd/w,1,1) if w else (1,1,1); q.rotation_euler=(math.pi/2,0,0); q.location=(.046 if '632' in t else 0,-T/2-.0005,z-sz*.12)
-    st=box('Stake',.004,.0035,-(hz+.12)/2-.01,.0125,hz+.12,.004,black,.0006); e.location=(g[0],g[1],hz); e.rotation_euler=(-.10,.03,.10); st.rotation_euler=(.09,-.10,0); st.location=(-.012,-.010,0); return e
+    st=box('Stake',.004,.0035,-(hz+.12)/2-.01,.0125,hz+.12,.004,black,.0006); e.location=(g[0],g[1],hz); e.rotation_euler=(-.10,.03,.10); st.rotation_euler=(.09,-.10,0); st.location=(-.012,.002,0); return e
 def backdrop(c,mat):
     """bare woodland on the skyline, generated with the same strand routine"""
     R=random.Random(4); grow.R.seed(77); src=bpy.data.collections.new('Backdrop trees (source)'); objs=[]
