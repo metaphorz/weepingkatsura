@@ -18,7 +18,7 @@ Top left is the reference photograph. The other three are the model, rendered fr
 
 ## Render it
 
-**Colab:** [open `colab/render.ipynb`](https://colab.research.google.com/github/metaphorz/weepingkatsura/blob/main/colab/render.ipynb), choose a GPU runtime, and run all cells.
+**Colab:** [open `colab/render.ipynb`](https://colab.research.google.com/github/metaphorz/weepingkatsura/blob/main/colab/render.ipynb), choose an L4, T4 or A100 GPU under *Runtime > Change runtime type*, and run all cells. The first cell stops with a message if there is no graphics card.
 
 **Mac with Apple silicon, or any computer:**
 

@@ -4,7 +4,9 @@ import sys,os,time,argparse; ROOT=os.path.join(os.path.dirname(os.path.abspath(_
 import bpy
 from katsura import scene; from katsura.shots import SHOTS
 a=argparse.ArgumentParser(); a.add_argument('--shots',default=','.join(str(s['id']) for s in SHOTS)); a.add_argument('--scale',type=float,default=.5); a.add_argument('--spp',type=int,default=64); a.add_argument('--thr',type=float,default=.03); a.add_argument('--out',default='renders'); a.add_argument('--blend'); a.add_argument('--device',default='auto',choices=('auto','gpu','cpu')); a.add_argument('--resume',action='store_true'); a.add_argument('--norender',action='store_true'); a.add_argument('--seasons',default='winter',help='comma list of winter,spring,summer,autumn'); a.add_argument('--voxel',type=float,default=.0082)
-a=a.parse_args(); t=time.time(); scene.create(a.voxel); print('built %.0fs, %d objects'%(time.time()-t,len(bpy.data.objects)),flush=True)
+a=a.parse_args(); t=time.time()
+if a.device=='gpu': print('found',scene.device('gpu'),flush=True)
+scene.create(a.voxel); print('built %.0fs, %d objects'%(time.time()-t,len(bpy.data.objects)),flush=True)
 if a.blend: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend),compress=True); print('saved %s %.0f MB'%(a.blend,os.path.getsize(a.blend)/1e6),flush=True)
 if not a.norender:
     os.makedirs(a.out,exist_ok=True); print('rendering on',scene.device(a.device),flush=True)
