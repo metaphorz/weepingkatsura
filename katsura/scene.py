@@ -182,18 +182,19 @@ def add_camera(s):
     if fs: c.dof.use_dof=True; c.dof.aperture_fstop=fs; c.dof.focus_distance=(Vector(fo)-loc).length
 def device(want='auto'):
     """fastest renderer present: OptiX or CUDA (NVIDIA, Colab), Metal (Mac), HIP, oneAPI, else the CPU. Returns its name."""
-    sc=bpy.context.scene; sc.render.engine='CYCLES'
-    if want!='cpu':
-        p=bpy.context.preferences.addons['cycles'].preferences
-        for k in('OPTIX','CUDA','METAL','HIP','ONEAPI'):
-            try: p.compute_device_type=k
-            except TypeError: continue
-            p.get_devices(); d=[x for x in p.devices if x.type==k]
-            if d:
-                for x in p.devices: x.use=x.type==k
-                sc.cycles.device='GPU'; return k
-        if want=='gpu': raise SystemExit('No graphics card found: choose a GPU runtime, or use --device cpu')
-    sc.cycles.device='CPU'; return 'CPU'
+    sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'
+    if want=='cpu': return 'CPU'
+    p=bpy.context.preferences.addons['cycles'].preferences; kinds=[k[0] for k in p.get_device_types(bpy.context)]; seen=[]
+    for k in('OPTIX','CUDA','METAL','HIP','ONEAPI'):
+        if k not in kinds: continue
+        try: p.compute_device_type=k; p.refresh_devices()
+        except Exception as e: seen.append('%s: %s'%(k,e)); continue
+        d=[x for x in p.devices if x.type==k]
+        if not d: continue
+        for x in p.devices: x.use=x.type==k
+        sc.cycles.device='GPU'; sc.cycles.denoising_use_gpu=True; return k+': '+', '.join(x.name for x in d)
+    if want=='gpu': raise SystemExit('Error: no graphics card that Blender can use. In Colab choose Runtime > Change runtime type > L4 GPU, then Run all. '+' | '.join(seen))
+    return 'CPU'
 def settings(w,h,spp,thr):
     sc=bpy.context.scene; sc.render.engine='CYCLES'; c=sc.cycles; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=thr; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=5; c.diffuse_bounces=3; c.glossy_bounces=2; c.transmission_bounces=1; c.transparent_max_bounces=4; c.caustics_reflective=c.caustics_refractive=False
     try: sc.cycles_curves.shape='THICK'; sc.cycles_curves.subdivisions=2
