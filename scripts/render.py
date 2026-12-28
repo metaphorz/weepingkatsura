@@ -16,5 +16,5 @@ if not a.norender:
         for i in map(int,a.shots.split(',')):
             s=next(q for q in SHOTS if q['id']==i); f=os.path.abspath('%s/%02d_%s_%s.png'%(a.out,i,s['key'],n))
             if a.resume and os.path.exists(f): print(i,n,'already rendered',flush=True); continue
-            t=time.time(); w,h=s['size']; scene.settings(round(w*a.scale),round(h*a.scale),a.spp,a.thr); bpy.context.scene.camera=bpy.data.objects[s['key']]; bpy.context.scene.render.filepath=f; bpy.ops.render.render(write_still=True); print('%d %s %s %.0fs'%(i,s['key'],n,time.time()-t),flush=True)
+            t=time.time(); w,h=s['size']; scene.settings(round(w*a.scale),round(h*a.scale),a.spp,a.thr); bpy.context.scene.camera=bpy.data.objects[s['key']]; bpy.context.scene.view_settings.exposure=scene.SKIES[NAMES.index(n)]['exp']+s.get('ev',0); bpy.context.scene.render.filepath=f; bpy.ops.render.render(write_still=True); print('%d %s %s %.0fs'%(i,s['key'],n,time.time()-t),flush=True)
 import resource; print('peak memory %.1f GB'%(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6))
