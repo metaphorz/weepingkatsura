@@ -33,17 +33,17 @@ def bark_flakes(w,c,mat):
     """thin curling strips lifting off the lower trunk"""
     rs=np.random.default_rng(8); v,n,co,r=w['v'],w['n'],w['co'],w['r']; ok=np.where((r>.115)&(np.hypot(v[:,0],v[:,1])<.42)&(v[:,2]>.10)&(v[:,2]<3.2)&(w['scar']<.05)&(w['crev']<.35))[0]
     V=[];F=[];cc=[];rr=[];k=0
-    for i in rs.choice(ok,1500,replace=False):
+    for i in rs.choice(ok,420,replace=False):
         N=n[i]; up=np.array([0,0,1.]); T=up-N*(up@N)
         if np.linalg.norm(T)<.4: continue
-        T/=np.linalg.norm(T); T=T+np.cross(N,T)*rs.normal(0,.10); B=np.cross(N,T); L=rs.uniform(.03,.13); W=rs.uniform(.0018,.0055); cu=rs.uniform(.01,.07)*L*rs.choice([1,1,1,2.6]); e=rs.choice([-1,1]); m=8; tw=rs.normal(0,.25)
+        T/=np.linalg.norm(T); T=T+np.cross(N,T)*rs.normal(0,.10); B=np.cross(N,T); L=rs.uniform(.04,.15); W=rs.uniform(.006,.019); cu=rs.uniform(.01,.05)*L*rs.choice([1,1,1,2.6]); e=rs.choice([-1,1]); m=8; tw=rs.normal(0,.25)
         for j in range(m):
             s=j/(m-1); wd=W*(1-.75*s**3)*(.65+.35*min(1,s*5)); lift=.0005+cu*s**2.3; p=v[i]+T*(e*L*(s-.25))+N*lift
             for q,z in((-1,.0),(0,-.0012),(1,.0)): V.append(p+B*q*wd+N*(z+q*tw*wd*s)); cc.append(co[i]+[q*wd,0,e*L*s]); rr.append(r[i])
         for j in range(m-1):
             for q in(0,1): a=k+j*3+q; F.append((a,a+1,a+4,a+3))
         k+=m*3
-    o=mesh('Bark flakes',V,np.array(F),dict(bark_co=np.array(cc),limb_r=np.array(rr),plate=np.full(len(V),.75)),mat=mat,coll=c); m=o.modifiers.new('Thickness','SOLIDIFY'); m.thickness=.0007; return o
+    o=mesh('Bark flakes',V,np.array(F),dict(bark_co=np.array(cc),limb_r=np.array(rr),plate=np.full(len(V),.45)),mat=mat,coll=c); m=o.modifiers.new('Thickness','SOLIDIFY'); m.thickness=.0007; return o
 def scatter(name,P,rot,size,pick,src,c,vp=1.):
     o=mesh(name,P,np.zeros((0,3),np.int32),dict(rot=np.asarray(rot,float),size=np.asarray(size,float),pick=np.asarray(pick,np.int32)),coll=c); nodes.attach(o,S['scatter'],Collection=src,Viewport_amount=vp); return o
 def label(c):
@@ -177,7 +177,7 @@ def add_camera(s):
     else: loc,t,lens,fs,fo=Vector(s['loc']),Vector(s['tgt']),s['lens'],s.get('fstop'),s.get('focus')
     if s.get('clear'):      # nudge the camera to a spot with no twig right in front of the lens
         from scipy.spatial import cKDTree; Z=grow.DATA; k=cKDTree(np.vstack([Z['tp'],Z['bp'],Z['lp']])); rs=np.random.default_rng(1); C=np.array(loc)+np.vstack([[0,0,0],rs.normal(0,s['clear'],(400,3))]); C=C[C[:,2]>.45]; f=np.array(t)-C; f/=np.linalg.norm(f,axis=1)[:,None]
-        loc=Vector([float(q) for q in C[np.argmax(np.min([k.query(C+f*h)[0]/(.05+h*.35) for h in(0.,.12,.25,.4,.6)],axis=0))]]); c.clip_start=.10
+        loc=Vector([float(q) for q in C[np.argmax(np.min([k.query(C+f*h)[0]/(.05+h*.35) for h in(0.,.12,.25,.4,.6,.8,1.)],axis=0))]]); c.clip_start=.10
     o.location=loc; o.rotation_euler=(t-loc).to_track_quat('-Z','Y').to_euler(); c.lens=lens
     if fs: c.dof.use_dof=True; c.dof.aperture_fstop=fs; c.dof.focus_distance=(Vector(fo)-loc).length
 def device(want='auto'):

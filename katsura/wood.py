@@ -81,12 +81,12 @@ def make(Z,voxel):
     rq=np.maximum(r,.02); co=np.c_[x/rad*rq,y/rad*rq,L]+np.c_[np.zeros((N,2)),ix*0]
     big=ss(.055,.14,r); mid=ss(.018,.06,r)
     wob=np.c_[fbm(np.c_[co[:,:2]*6,co[:,2]*4],2),fbm(np.c_[co[:,:2]*6+9,co[:,2]*4],2)]*.014
-    q=np.c_[(co[:,:2]+wob)/.034,co[:,2]/.21]; n1=fbm(q,3,.45); rid=1-np.abs(n1)*3.2; fis=np.clip(rid,0,1)**2.2             # 1 in fissures
+    q=np.c_[(co[:,:2]+wob)/.042,co[:,2]/.40]; n1=fbm(q,3,.45); rid=1-np.abs(n1)*3.2; fis=np.clip(rid,0,1)**2.2             # 1 in fissures
     q2=np.c_[(co[:,:2]+wob)/.014,co[:,2]/.10]; n2=fbm(q2,3)
     step=np.floor(fbm(np.c_[co[:,:2]/.045,co[:,2]/.30]+5,2)*6)/6            # overlapping plates
     ring=perlin(np.c_[co[:,:2]*9,co[:,2]/.011])*perlin(np.c_[co[:,:2]*30,co[:,2]*14+4])
     lump=fbm(v*7,3)
-    disp=big*(-.0135*fis+.006*n2+.007*step)+(1-big)*mid*(-.0035*fis+.0024*n2+.0022*ring)+(1-mid)*(.0008*n2+.0007*ring)+lump*np.minimum(.013,r*.13)
+    disp=big*(-.010*fis+.004*n2+.009*step)+(1-big)*mid*(-.0065*fis+.0026*n2+.0022*ring)+(1-mid)*(.0008*n2+.0007*ring)+lump*np.minimum(.007,r*.08)
     # wound
     w=v-cap; e=np.sqrt(((w@rt)/A)**2+((w@up)/Bv)**2); h=w@nrm; near=(np.abs(h)<.05)&(e<1.6)
     face=near&(e<.86)&(h>-.02); rim=np.where(near,np.exp(-((e-1.0)/.12)**2),0)
@@ -94,5 +94,5 @@ def make(Z,voxel):
     an=np.arctan2(w@up/Bv,w@rt/A); chk=fbm(np.c_[np.cos(an)*4,np.sin(an)*4,e*1.2],3); fine=fbm(np.c_[w@rt,w@up,h]*150,3)
     disp=disp*(1-scar)*(1-.6*np.clip(rim,0,1))+rim*.017+scar*(-.006+.004*chk+.0035*fine)
     v=v+n0*disp[:,None]; nn=normals(v)
-    cre=np.clip(big*fis+(1-big)*mid*fis*.7+.35*np.clip(-n2*2,0,1),0,1)*(1-scar)
+    cre=np.clip(big*fis+(1-big)*mid*fis*.9+.35*np.clip(-n2*2,0,1),0,1)*(1-scar)
     return dict(v=v,f=f,co=co,r=r,crev=cre,scar=scar,plate=np.clip(.5+step*.8,0,1),n=nn,big=big,tails=tails)

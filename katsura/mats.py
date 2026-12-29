@@ -31,22 +31,37 @@ class M:
         n=s.add('ShaderNodeBump',{'Height':h,'Distance':dist,'Strength':strength}); s.set(s.b.inputs['Normal'],n.outputs[0])
     def color(s,c): s.set(s.b.inputs['Base Color'],c)
 def bark():
-    m=M('Bark',.88,.2); co=m.attr('bark_co').outputs['Vector']; cre=m.attr('crev').outputs['Fac']; r=m.attr('limb_r').outputs['Fac']; sc=m.attr('scar').outputs['Fac']; pl=m.attr('plate').outputs['Fac']
-    pos=m.add('ShaderNodeNewGeometry').outputs['Position']
-    fib=m.noise(1,m.map(co,(140,140,16)),6,.62); pat=m.noise(1.6,pos,3); blot=m.noise(7,pos,4)
-    old=m.mix(m.rng(fib,.3,.72),'#6e6156','#a09283'); old=m.mix(m.rng(pl,.2,.9,0,.45),old,'#b0a190'); old=m.mix(m.rng(pat,.42,.66,0,.5),old,'#6f6650')
-    yng=m.mix(m.rng(fib,.3,.7),'#665d55','#9a9086'); yng=m.mix(m.rng(blot,.5,.72,0,.7),yng,'#a49b8e')
-    c=m.mix(m.rng(r,.03,.10),yng,old); lic=m.noise(38,pos,3); c=m.mix(m.rng(lic,.62,.70,0,.35),c,'#a6a898')
-    c=m.mix(m.math('MULTIPLY',cre,.88),c,'#231c18')
+    """Flat plates in vertical strips, pale grey, with dark gaps, lifted lower ends and fine cross-cracks: after photographs of old katsura trunks."""
+    m=M('Bark',.9,.12); co=m.attr('bark_co').outputs['Vector']; cre=m.attr('crev').outputs['Fac']; r=m.attr('limb_r').outputs['Fac']; sc=m.attr('scar').outputs['Fac']; pl=m.attr('plate').outputs['Fac']
+    pos=m.add('ShaderNodeNewGeometry').outputs['Position']; old=m.rng(r,.03,.10)
+    def plates(sx,sz,wr):
+        """Voronoi cells stretched along the limb. Returns gap mask (0 in the gap), cell random, lift toward the lower end."""
+        v=m.map(co,(sx,sx,sz)); w=m.add('ShaderNodeTexNoise',{'Vector':m.map(co,(sx*.8,sx*.8,sz*1.6)),'Scale':1.,'Detail':3.}).outputs['Color']
+        v=m.add('ShaderNodeVectorMath',{0:v,1:m.add('ShaderNodeVectorMath',{0:w,'Scale':wr},operation='SCALE').outputs[0]},operation='ADD').outputs[0]
+        f=m.add('ShaderNodeTexVoronoi',{'Vector':v,'Scale':1.},feature='F1'); e=m.add('ShaderNodeTexVoronoi',{'Vector':v,'Scale':1.},feature='DISTANCE_TO_EDGE').outputs['Distance']
+        dz=m.math('SUBTRACT',m.add('ShaderNodeSeparateXYZ',{0:v}).outputs['Z'],m.add('ShaderNodeSeparateXYZ',{0:f.outputs['Position']}).outputs['Z'])
+        return m.rng(e,.0,.045),m.add('ShaderNodeSeparateXYZ',{0:f.outputs['Color']}).outputs['X'],m.rng(dz,.55,-.55),e
+    g1,k1,l1,e1=plates(21,3.4,.55); g2,k2,l2,e2=plates(52,11,.45)                     # strips about 5 cm by 30 cm, and the smaller plates they break into
+    fib=m.noise(1,m.map(co,(300,300,26)),6,.6); pat=m.noise(1.6,pos,3); blot=m.noise(7,pos,4); damp=m.noise(1,m.map(pos,(2.4,2.4,.55)),4,.62); stain=m.noise(5,pos,3)
+    crack=m.rng(m.noise(1,m.map(co,(30,30,150)),3,.6),.57,.63); crack=m.math('MULTIPLY',crack,m.rng(m.noise(1,m.map(co,(60,60,60)),2),.45,.6))      # short cracks across the grain
+    spk=m.noise(1,m.map(co,(420,420,90)),4,.7); c=m.mix(k1,'#8d8172','#bcb0a0'); c=m.mix(m.rng(k2,.0,1,0,.55),c,m.mix(k2,'#807465','#c6bbaa')); c=m.mix(m.rng(fib,.34,.70,0,.6),c,'#d4cab9'); c=m.mix(m.rng(fib,.25,.45,.5,0),c,'#6a5f53'); c=m.mix(m.rng(spk,.5,.75,0,.5),c,'#6e6457')
+    c=m.mix(m.rng(k1,.72,.9,0,.7),c,'#6f655b'); c=m.mix(m.rng(stain,.56,.72,0,.5),c,'#9c7650'); c=m.mix(m.rng(pat,.46,.70,0,.28),c,'#6d6a55'); c=m.mix(m.rng(damp,.56,.78,0,.4),c,'#4b423b')
+    yng=m.mix(m.rng(fib,.3,.7),'#5f5750','#958b80'); yng=m.mix(m.rng(k2,0,1,0,.4),yng,'#a2988c'); yng=m.mix(m.rng(blot,.5,.72,0,.5),yng,'#a49b8e'); yng=m.mix(m.rng(pat,.48,.70,0,.25),yng,'#64604d'); yng=m.mix(m.rng(damp,.58,.78,0,.35),yng,'#4a413a')
+    c=m.mix(old,yng,c); lic=m.noise(38,pos,3); c=m.mix(m.rng(lic,.62,.70,0,.4),c,'#aab3a2')
+    gap=m.math('MULTIPLY',m.math('SUBTRACT',1,m.math('MULTIPLY',g1,m.rng(e2,.0,.035,.72,1))),m.math('MULTIPLY',m.rng(r,.02,.07),m.rng(m.noise(1,m.map(co,(55,55,14)),3,.6),.36,.58,.15,1)))               # 1 in the gaps between plates
+    c=m.mix(m.math('MULTIPLY',gap,.62),c,m.mix(stain,'#3a2e26','#5e4330')); c=m.mix(m.math('MULTIPLY',crack,.75),c,'#2a2320'); c=m.mix(m.math('MULTIPLY',cre,.8),c,'#231c18')
     age=m.noise(1,m.map(pos,(60,60,60)),5); chk=m.noise(1,m.map(pos,(18,18,34)),5,.6)
     face=m.mix(m.rng(chk,.35,.68),'#b0a688','#dad0b2'); face=m.mix(m.rng(age,.52,.7,0,.6),face,'#8d8468')
-    m.color(m.mix(sc,c,face)); lent=m.noise(1,m.map(co,(45,45,190)),2)
-    h=m.math('ADD',m.math('MULTIPLY',fib,.7),m.math('MULTIPLY',m.rng(lent,.62,.74),.35)); m.bump(h,.006,.75); return m.m
+    m.color(m.mix(sc,c,face))
+    h=m.math('MULTIPLY',m.math('ADD',m.math('MULTIPLY',k1,.45),m.math('MULTIPLY',l1,.75)),g1); h=m.math('ADD',h,m.math('MULTIPLY',m.math('ADD',m.math('MULTIPLY',k2,.5),m.math('MULTIPLY',l2,.5)),m.math('MULTIPLY',m.rng(e2,0,.06),.35)))
+    h=m.math('MULTIPLY',h,m.rng(r,.02,.09,.25,1)); h=m.math('ADD',h,m.math('ADD',m.math('MULTIPLY',fib,.34),m.math('MULTIPLY',spk,.12))); h=m.math('SUBTRACT',h,m.math('MULTIPLY',crack,.12))
+    m.bump(h,.022,1.); m.set(m.b.inputs['Roughness'],m.rng(damp,.5,.75,.93,.78)); return m.m
 def twig(name,pale,tan,dark):
     m=M(name,.7,.35); r=m.attr('tw_r').outputs['Fac']; co=m.attr('tw_co').outputs['Vector']; pos=m.add('ShaderNodeNewGeometry').outputs['Position']
     n=m.noise(9,pos,3); f=m.noise(1,m.map(pos,(420,420,420)),3)
-    c=m.mix(m.rng(r,.0013,.0032),tan,pale); c=m.mix(m.rng(r,.006,.013),c,dark); c=m.mix(m.rng(n,.4,.7,0,.45),c,dark); c=m.mix(m.rng(f,.60,.70,0,.7),c,'#c9c0b2')
-    rnd=m.add('ShaderNodeObjectInfo').outputs['Random']; m.color(c); m.bump(f,.0006,.6); return m.m
+    g=m.noise(42,pos,4,.6); st=m.noise(1,m.map(pos,(230,230,18)),3,.6)      # blotches, and streaks down the hanging shoots
+    c=m.mix(m.rng(r,.0013,.0032),tan,pale); c=m.mix(m.rng(r,.006,.013),c,dark); c=m.mix(m.rng(n,.4,.7,0,.45),c,dark); c=m.mix(m.rng(g,.40,.68,0,.5),c,dark); c=m.mix(m.rng(st,.45,.72,0,.4),c,tan); c=m.mix(m.rng(f,.60,.70,0,.7),c,'#c9c0b2')
+    rnd=m.add('ShaderNodeObjectInfo').outputs['Random']; m.color(c); m.bump(m.math('ADD',f,m.math('MULTIPLY',st,2.5)),.0009,.7); return m.m
 def simple(name,a,b,scale,rough=.8,spec=.3,var=None,bump=None,coord='Object',sss=0):
     m=M(name,rough,spec); v=m.add('ShaderNodeTexCoord').outputs[coord]; n=m.noise(scale,v,5); c=m.mix(m.rng(n,.33,.67),a,b)
     if var: 

@@ -2,9 +2,9 @@
 
 A detailed procedural Blender model of one particular tree: a weeping katsura, *Cercidiphyllum japonicum* (Weeping Group), rebuilt from two winter photographs and shown through four seasons.
 
-![Four seasons](renders/four_seasons.jpg)
+![Four seasons](renders/four_seasons_all_rendered.jpg)
 
-Top left is the reference photograph. The other three are the model, rendered from the same recovered viewpoint. [`four_seasons_all_rendered.jpg`](renders/four_seasons_all_rendered.jpg) uses the model for winter too.
+All four are the model, rendered from the viewpoint recovered from the reference photograph. [`four_seasons.jpg`](renders/four_seasons.jpg) puts that photograph in the winter corner for comparison.
 
 **[Read the illustrated guide (PDF)](docs/weepingkatsura.pdf)** · [LaTeX source](docs/weepingkatsura.tex)
 
@@ -75,7 +75,7 @@ python scripts/render.py --norender --blend model/weeping_katsura.blend      # r
 | `katsura/nodes.py`, `mats.py` | Geometry-node groups and shaders |
 | `katsura/scene.py`, `shots.py` | Assembly, seasons, light, cameras |
 | `scripts/` | `render.py` and `sheet.py` |
-| `reference/` | The two photographs |
+| `reference/` | The two photographs of this tree. `reference/trunk/` holds bark photographs of other katsuras from Wikimedia Commons, with credits |
 | `docs/` | The guide: LaTeX source, PDF, figures, and `make_figures.py` |
 
 The label uses Liberation Serif (SIL Open Font License).

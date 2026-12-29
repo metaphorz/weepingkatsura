@@ -35,7 +35,7 @@ S2=Image.new('RGB',(3*W,2*H),'white'); [S2.paste(g,((i%3)*W,(i//3)*H)) for i,g i
 # 3  renders and photographs, sized for print
 def put(src,name,w,crop=None):
     i=Image.open(os.path.join(R,src)).convert('RGB'); i=i.crop(crop) if crop else i; i.resize((w,round(i.height*w/i.width)),Image.LANCZOS).save(os.path.join(O,name),quality=90)
-put('renders/four_seasons.jpg','four_seasons.jpg',1500); put('reference/winter_photo.jpg','winter_photo.jpg',900); put('renders/01_reference_view_winter.png','winter_model.jpg',900)
+put('renders/four_seasons_all_rendered.jpg','four_seasons.jpg',1500); put('reference/winter_photo.jpg','winter_photo.jpg',900); put('renders/01_reference_view_winter.png','winter_model.jpg',900)
 put('reference/label_photo.jpg','label_photo.jpg',900); put('renders/02_label_and_buds_winter.png','label_model.jpg',900); put('renders/03_trunk_and_wound_winter.png','trunk_model.jpg',900); put('renders/06_bud_macro_winter.png','buds_model.jpg',1100)
 # 4  diagrams
 for n in('pipeline','nodes'): subprocess.run(['dot','-Tpng','-Gdpi=220',os.path.join(O,n+'.dot'),'-o',os.path.join(O,n+'.png')],check=True)
